@@ -54,7 +54,7 @@ test('a command that fails or is not there makes the run fail, and is told', asy
   assert.equal(await run([], [NODE, '-e', 'process.exit(3)']), 1)
   assert.match(asked[1].body.failed_because, /ended with 3\.$/)
   assert.equal(await run([], ['no-such-program']), 1)
-  assert.match(asked[3].body.failed_because, /^no-such-program could not be started/)
+  assert.match(asked[3].body.failed_because, process.platform === 'win32' ? /^no-such-program ended with 1/ : /^no-such-program could not be started/)
 })
 
 test('calls that are not as expected make it fail, and so does what the log does not know', async () => {

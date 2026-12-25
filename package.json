@@ -1,0 +1,13 @@
+{
+  "name": "mockmcp",
+  "version": "1.0.0",
+  "description": "Run a test against its own copy of a MockMCP server, and check which tools were called.",
+  "license": "MIT",
+  "homepage": "https://mockmcp.com/docs/ci",
+  "repository": "github:shanaka95/mockmcp-action",
+  "type": "module",
+  "bin": { "mockmcp": "mockmcp.mjs" },
+  "files": ["mockmcp.mjs"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" }
+}

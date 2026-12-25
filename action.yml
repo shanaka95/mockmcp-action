@@ -1,0 +1,56 @@
+name: MockMCP test run
+description: Run a test against its own copy of a mock MCP server, and check which tools your agent called.
+branding:
+  icon: zap
+  color: blue
+inputs:
+  server:
+    description: The id of the server to copy, the part of its address after /servers/.
+    required: true
+  api-key:
+    description: An API key of MockMCP with the rights to test servers and to read logs. Keep it in a secret.
+    required: true
+  run:
+    description: The command that runs your test. It finds the copy in MOCKMCP_URL and MOCKMCP_TOKEN.
+    required: true
+  expect:
+    description: The calls you expect, as JSON, or the name of a file with it.
+  scenario:
+    description: A scenario of the server that is switched on in the copy.
+  times:
+    description: Run the command this many times, each with a new copy.
+    default: "1"
+  min-pass:
+    description: How many of them have to pass. All when left out.
+  case:
+    description: What the test is called. The job when left out.
+  minutes:
+    description: When a run is stopped, 5 to 240.
+    default: "60"
+  junit:
+    description: A file to write the result to, for a test report.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # Every input goes through the environment: none of them becomes part of this script.
+      env:
+        MOCKMCP_API_KEY: ${{ inputs.api-key }}
+        INPUT_SERVER: ${{ inputs.server }}
+        INPUT_RUN: ${{ inputs.run }}
+        INPUT_EXPECT: ${{ inputs.expect }}
+        INPUT_SCENARIO: ${{ inputs.scenario }}
+        INPUT_TIMES: ${{ inputs.times }}
+        INPUT_MIN_PASS: ${{ inputs.min-pass }}
+        INPUT_CASE: ${{ inputs.case }}
+        INPUT_MINUTES: ${{ inputs.minutes }}
+        INPUT_JUNIT: ${{ inputs.junit }}
+      run: |
+        # With "=", as a value can begin with a dash.
+        given=("--server=$INPUT_SERVER" "--times=$INPUT_TIMES" "--minutes=$INPUT_MINUTES")
+        [ -z "$INPUT_EXPECT" ] || given+=("--expect=$INPUT_EXPECT")
+        [ -z "$INPUT_SCENARIO" ] || given+=("--scenario=$INPUT_SCENARIO")
+        [ -z "$INPUT_MIN_PASS" ] || given+=("--min-pass=$INPUT_MIN_PASS")
+        [ -z "$INPUT_CASE" ] || given+=("--case=$INPUT_CASE")
+        [ -z "$INPUT_JUNIT" ] || given+=("--junit=$INPUT_JUNIT")
+        node "$GITHUB_ACTION_PATH/mockmcp.mjs" run "${given[@]}" -- bash -eo pipefail -c "$INPUT_RUN"
